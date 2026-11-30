@@ -200,6 +200,17 @@ function findPairForPoint(
     }
     // else: keep all available pairs as absolute last resort
   }
+
+  // The last point is generated first. Keep two eligible A-level men free
+  // for point 1 when a player may appear only once in the round.
+  if (isPoint5Gender && settings.enforceRules && settings.point1LevelAConstraint) {
+    const availableLevelAMen = availablePlayers.filter(player =>
+      isLevelAPlayer(player) && !playersUsedInRound.has(player.id)
+    );
+    validPairs = validPairs.filter(pair =>
+      availableLevelAMen.filter(player => player.id !== pair.player1?.id && player.id !== pair.player2?.id).length >= 2
+    );
+  }
   
   // 第2至4點需要按年齡排序
   if (isAgeAscendingPoint) {
