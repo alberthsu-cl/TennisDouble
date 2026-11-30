@@ -9,7 +9,7 @@ import { ManualMatchSetup } from './components/ManualMatchSetup';
 import { CustomModal } from './components/CustomModal';
 import { GrandSlamTournament } from './components/GrandSlamTournament';
 import { useModal } from './hooks/useModal';
-import { generateFullSchedule } from './utils/scheduleGenerator';
+import { generateFullSchedule, validateSchedule } from './utils/scheduleGenerator';
 import { generateDemoPlayers } from './utils/demoData';
 import { exportPlayerInvoicesExcel, exportCompactInvoicesPDF } from './utils/invoiceGenerator';
 import { SKILL_LEVELS, normalizeSkillLevel } from './utils/skillLevel';
@@ -272,6 +272,7 @@ function App() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [tournamentStarted, setTournamentStarted] = useState(false);
+  const [storageReady, setStorageReady] = useState(false);
   const [filterRound, setFilterRound] = useState<number | undefined>(undefined);
   const [filterStatus, setFilterStatus] = useState<'all' | 'scheduled' | 'in-progress' | 'completed'>('all');
   const [matchRecordMode, setMatchRecordMode] = useState<MatchRecordMode>('edit');
@@ -301,6 +302,7 @@ function App() {
 
   // 從 localStorage 載入資料
   useEffect(() => {
+    try {
     const savedPlayers = localStorage.getItem('tennisPlayers');
     const savedMatches = localStorage.getItem('tennisMatches');
     const savedStarted = localStorage.getItem('tournamentStarted');
@@ -353,28 +355,35 @@ function App() {
           ? false
           : point1LevelAConstraint || points2To4AgeAscendingConstraint || point5WomenOrMixedConstraint,
       });
-      if (applyNewRuleDefaults) {
-        localStorage.setItem('tournamentRuleDefaultsVersion', RULE_DEFAULTS_VERSION);
-      }
+    }
+    setStorageReady(true);
+    } catch (error) {
+      console.error('讀取本機賽事資料失敗:', error);
+      alert('無法讀取本機賽事資料。為避免覆蓋原資料，已暫停自動儲存；請使用完整備份還原。');
     }
   }, []);
 
   // 儲存資料到 localStorage
   useEffect(() => {
+    if (!storageReady) return;
     localStorage.setItem('tennisPlayers', JSON.stringify(players));
-  }, [players]);
+  }, [players, storageReady]);
 
   useEffect(() => {
+    if (!storageReady) return;
     localStorage.setItem('tennisMatches', JSON.stringify(matches));
-  }, [matches]);
+  }, [matches, storageReady]);
 
   useEffect(() => {
+    if (!storageReady) return;
     localStorage.setItem('tournamentStarted', JSON.stringify(tournamentStarted));
-  }, [tournamentStarted]);
+  }, [tournamentStarted, storageReady]);
 
   useEffect(() => {
+    if (!storageReady) return;
     localStorage.setItem('tournamentSettings', JSON.stringify(settings));
-  }, [settings]);
+    localStorage.setItem('tournamentRuleDefaultsVersion', RULE_DEFAULTS_VERSION);
+  }, [settings, storageReady]);
 
   const updateConstraintSettings = (overrides: Partial<TournamentSettings>) => {
     setSettings(prev => ({
@@ -490,6 +499,7 @@ function App() {
     setMatches(restoredMatches);
     setPlayers(syncPlayerMatchRecords(restoredPlayers, restoredMatches));
     setTournamentStarted(parsed.tournamentStarted!);
+    setStorageReady(true);
     setCurrentView(parsed.tournamentStarted ? restoredView : 'setup');
     setFilterRound(typeof parsed.filterRound === 'number' ? parsed.filterRound : undefined);
     setFilterStatus(
@@ -623,7 +633,11 @@ function App() {
       replaceTournamentMatches(schedule);
       setTournamentStarted(true);
       setCurrentView('matches');
-      await modal.showAlert('賽程已生成！共 ' + schedule.length + ' 場比賽');
+      const ageWarnings = settings.points2To4AgeAscendingConstraint
+        ? validateSchedule(schedule, players, settings).filter(message => message.includes('兩人歲數總和未遞增'))
+        : [];
+      await modal.showAlert('賽程已生成！共 ' + schedule.length + ' 場比賽' +
+        (ageWarnings.length ? `\n\n年齡遞增規則未完全滿足，請檢查以下配對：\n${ageWarnings.join('\n')}` : ''));
     } catch (error) {
       console.error('生成賽程失敗:', error);
       await modal.showAlert('生成賽程時發生錯誤，請檢查選手資料');
@@ -1651,7 +1665,7 @@ function App() {
                       <div className="constraint-rule-group">
                         <div className="constraint-toggle-item">
                           <span className="toggle-description">
-                            第{settings.point1LevelAConstraint ? 2 : 1}點至第{settings.point5WomenOrMixedConstraint ? settings.pointsPerRound - 1 : settings.pointsPerRound}點兩人歲數總和需遞增
+                            兩人歲數總和需遞增（前面的規則優先）
                           </span>
                           <button
                             className={`btn-toggle ${settings.points2To4AgeAscendingConstraint ? 'active' : ''}`}

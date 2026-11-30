@@ -23,7 +23,7 @@ function loadUtility(name) {
   return module.exports;
 }
 
-const { generateFullSchedule } = loadUtility('scheduleGenerator');
+const { generateFullSchedule, validateSchedule } = loadUtility('scheduleGenerator');
 
 test('reserves two A-level men when generating the last point first', () => {
   const teams = {};
@@ -63,4 +63,53 @@ test('reserves two A-level men when generating the last point first', () => {
       }
     }
   }
+});
+
+test('relaxes impossible age order while preserving the earlier rules', () => {
+  const teams = {};
+  for (const [teamIndex, team] of ['甲隊', '乙隊', '丙隊', '丁隊'].entries()) {
+    teams[team] = Array.from({ length: 10 }, (_, index) => ({
+      id: `${teamIndex}-${index}`, name: `${teamIndex}-${index}`, team,
+      age: 40, gender: index >= 8 ? '女' : '男',
+      skillLevel: index < 2 ? `A${index + 1}` : 'B2', matchesPlayed: 0,
+    }));
+  }
+  const settings = {
+    playersPerTeam: 10, pointsPerRound: 5, totalRounds: 3, minMatchesPerPlayer: 3,
+    enforceRules: true, point1LevelAConstraint: true, points2To4AgeAscendingConstraint: true,
+    point5WomenOrMixedConstraint: true, femaleAgeBonus: 0, tournamentMode: 'internal',
+  };
+  const matches = generateFullSchedule(teams, settings);
+  assert.equal(matches.length, 30);
+  for (const match of matches) {
+    for (const pair of [match.pair1, match.pair2]) {
+      const players = [pair.player1, pair.player2];
+      if (match.pointNumber === 1) assert.ok(players.every(p => p.gender === '男' && p.skillLevel.startsWith('A')));
+      if (match.pointNumber === 5) assert.ok(players.every(p => p.gender === '女'));
+    }
+  }
+  for (let round = 1; round <= 3; round++) {
+    const ids = matches.filter(match => match.roundNumber === round).flatMap(match =>
+      [match.pair1.player1.id, match.pair1.player2.id, match.pair2.player1.id, match.pair2.player2.id]);
+    assert.equal(new Set(ids).size, ids.length);
+  }
+  const warnings = validateSchedule(matches, Object.values(teams).flat(), settings);
+  assert.ok(warnings.some(message => message.includes('兩人歲數總和未遞增')));
+});
+
+test('does not break the last-point gender rule when no eligible woman exists', () => {
+  const teams = {};
+  for (const [teamIndex, team] of ['甲隊', '乙隊', '丙隊', '丁隊'].entries()) {
+    teams[team] = Array.from({ length: 10 }, (_, index) => ({
+      id: `${teamIndex}-${index}`, name: `${teamIndex}-${index}`, team, age: 40,
+      gender: teamIndex === 0 || index < 8 ? '男' : '女',
+      skillLevel: index < 2 ? `A${index + 1}` : 'B2', matchesPlayed: 0,
+    }));
+  }
+  const matches = generateFullSchedule(teams, {
+    playersPerTeam: 10, pointsPerRound: 5, totalRounds: 1, minMatchesPerPlayer: 1,
+    enforceRules: true, point1LevelAConstraint: true, points2To4AgeAscendingConstraint: true,
+    point5WomenOrMixedConstraint: true, femaleAgeBonus: 0, tournamentMode: 'internal',
+  });
+  assert.ok(!matches.some(match => match.pointNumber === 5 && (match.team1 === '甲隊' || match.team2 === '甲隊')));
 });

@@ -160,7 +160,7 @@ function findPairForPoint(
   });
   
   // If still not enough, take ALL players
-  if (availablePlayers.length < 2) {
+  if (availablePlayers.length < 2 && !shouldEnforceRoundLimit) {
     console.warn(`Not enough available players (${availablePlayers.length}), using all ${sortedPlayers.length} team players...`);
     availablePlayers = sortedPlayers;
   }
@@ -187,7 +187,9 @@ function findPairForPoint(
       (isFemalePlayer(pair.player1) && isMalePlayer(pair.player2))
     );
 
-    if (womensDoublePairs.length > 0) {
+    if (settings.enforceRules) {
+      validPairs = teamFemaleCount >= 2 ? womensDoublePairs : mixedDoublePairs;
+    } else if (womensDoublePairs.length > 0) {
       // Women's doubles available — always prefer this
       validPairs = womensDoublePairs;
     } else if (teamFemaleCount < 2 && mixedDoublePairs.length > 0) {
@@ -333,8 +335,8 @@ export function generateRound(
         playersUsedInRound
       );
       
-      // 規則關閉時，若找不到配對可放寬年齡遞增約束
-      if (!pair1 && !settings.enforceRules && isAgeConstraintPoint(pointNumber, settings)) {
+      // 年齡遞增優先級較低，找不到配對時可放寬，但保留其他規則。
+      if (!pair1 && isAgeConstraintPoint(pointNumber, settings)) {
         console.warn(`無法為 ${team1} 找到第${point}點的配對（考慮年齡遞增），嘗試放寬約束...`);
         pair1 = findPairForPoint(
           pointNumber,
@@ -391,8 +393,8 @@ export function generateRound(
         playersUsedInRound
       );
       
-      // 規則關閉時，若找不到配對可放寬年齡遞增約束
-      if (!pair2 && !settings.enforceRules && isAgeConstraintPoint(pointNumber, settings)) {
+      // 年齡遞增優先級較低，找不到配對時可放寬，但保留其他規則。
+      if (!pair2 && isAgeConstraintPoint(pointNumber, settings)) {
         console.warn(`無法為 ${team2} 找到第${point}點的配對（考慮年齡遞增），嘗試放寬約束...`);
         pair2 = findPairForPoint(
           pointNumber,

@@ -18,7 +18,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
   const activeRules = [
     settings.point1LevelAConstraint ? '第1點為 A 級男雙' : '',
     settings.points2To4AgeAscendingConstraint
-      ? `第${settings.point1LevelAConstraint ? 2 : 1}點至第${settings.point5WomenOrMixedConstraint ? settings.pointsPerRound - 1 : settings.pointsPerRound}點兩人歲數總和需遞增`
+      ? '兩人歲數總和需遞增（前面的規則優先）'
       : '',
     settings.point5WomenOrMixedConstraint ? `第${settings.pointsPerRound}點為女雙（不足兩位女性可混雙）` : '',
   ].filter(Boolean).join('；') || '目前未啟用特殊配對規則';
@@ -149,6 +149,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
         <ul>
           <li><strong>自動配對：</strong>系統根據規則自動生成賽程<br/>
               <span class="sub-rule">依已啟用規則排程；請確認生成的比賽數量與配對</span>
+              <span class="sub-rule">年齡遞增的優先權較低；無法符合時會顯示未遞增的配對，請檢查。</span>
           </li>
           <li><strong>手動配對：</strong>自行安排每場比賽配對<br/>
               <span class="sub-rule">適合有特殊需求或想精確控制配對</span>
@@ -345,6 +346,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
               <ul>
                 <li><strong>自動配對：</strong>系統根據規則自動生成賽程<br/>
                     <span className="sub-rule">依已啟用規則排程；請確認生成的比賽數量與配對</span>
+                    <span className="sub-rule">年齡遞增的優先權較低；無法符合時會顯示未遞增的配對，請檢查。</span>
                 </li>
                 <li><strong>手動配對：</strong>自行安排每場比賽配對<br/>
                     <span className="sub-rule">適合有特殊需求或想精確控制配對</span>
