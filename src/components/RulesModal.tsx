@@ -15,9 +15,13 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
       ? '比賽採4局NO-AD制，先達4局獲勝；若3:3則延長至先達5局'
       : '比賽採4局NO-AD制，先達4局獲勝；若3:3則Tie-break搶7決勝')
     : `比賽採${settings.gamesPerMatch}局NO-AD制，${settings.gamesPerMatch - 1}:${settings.gamesPerMatch - 1}時Tie-break搶7`;
-  const ageRuleSummary = settings.point5WomenOrMixedConstraint
-    ? `第${settings.point1LevelAConstraint ? 2 : 1}點至第${settings.pointsPerRound - 1}點兩人歲數總和需遞增，第${settings.pointsPerRound}點混雙/女雙`
-    : `第${settings.point1LevelAConstraint ? 2 : 1}點至第${settings.pointsPerRound}點兩人歲數總和需遞增`;
+  const activeRules = [
+    settings.point1LevelAConstraint ? '第1點為 A 級男雙' : '',
+    settings.points2To4AgeAscendingConstraint
+      ? `第${settings.point1LevelAConstraint ? 2 : 1}點至第${settings.point5WomenOrMixedConstraint ? settings.pointsPerRound - 1 : settings.pointsPerRound}點兩人歲數總和需遞增`
+      : '',
+    settings.point5WomenOrMixedConstraint ? `第${settings.pointsPerRound}點為女雙（不足兩位女性可混雙）` : '',
+  ].filter(Boolean).join('；') || '目前未啟用特殊配對規則';
 
   const handleExportPDF = () => {
     const printWindow = window.open('', '_blank');
@@ -43,20 +47,21 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
       <body>
         <h1>🎾 錦和網球賽事系統 - 操作手冊</h1>
         
-        <h2>🏆 賽事模式說明</h2>
+        <h2>🏆 內部賽說明</h2>
         <ul>
           <li><strong>內部賽模式（4隊循環賽）：</strong><br/>
               <span class="sub-rule">適用於俱樂部內部4隊的完整循環比賽</span>
-              <span class="sub-rule">系統自動生成賽程，符合年齡遞增、混雙/女雙規則</span>
-              <span class="sub-rule">每隊與其他三隊各打一次，共3輪比賽</span>
+              <span class="sub-rule">依賽事設定選擇是否啟用年齡遞增、A級男雙及混雙/女雙規則</span>
+              <span class="sub-rule">3輪時每隊與其他三隊各打一次</span>
           </li>
-          <li><strong>友誼賽模式（雙俱樂部對抗）：</strong><br/>
-              <span class="sub-rule">適用於兩個俱樂部之間的友誼賽</span>
-              <span class="sub-rule">可自訂主隊、客隊名稱（預設為「主隊」、「客隊」）</span>
-              <span class="sub-rule">無固定人數限制，彈性安排選手</span>
-              <span class="sub-rule">無輪數限制，可自由新增/刪除比賽場次</span>
-              <span class="sub-rule">所有設定簡化，專注於比賽安排與記錄</span>
-          </li>
+        </ul>
+
+        <h2>📊 Excel 排名與自動分組</h2>
+        <ul>
+          <li>提供「排序」或「共識」欄位時，每位選手須填數字；兩欄都存在時使用「排序」。數字由小到大排序，相同數字依原始列順序。</li>
+          <li>每四人隨機分至甲、乙、丙、丁各一人。排名分組優先於原隊伍、分組標籤、性別和原技術等級。</li>
+          <li>排序後每四人依序設定為 A1、A2、B1、B2、B3、B4、B5、C1、C2、D1、D2；第45人起為 D2。</li>
+          <li>沒有排名欄位時，保留指定隊伍及有效領隊標籤，其餘選手依技術等級分組。</li>
         </ul>
         
         <h2>📥 如何匯入選手資料</h2>
@@ -82,7 +87,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
               <span class="sub-rule">性別：男/女（用於混雙/女雙規則）</span>
           </li>
           <li><strong>選填欄位（可留白）：</strong><br/>
-              <span class="sub-rule">技術等級：A1～D4（A1最高、D4最低）- 預設為B2</span>
+              <span class="sub-rule">技術等級：A1～D4，包含 B5（A1最高、D4最低）- 預設為B2</span>
               <span class="sub-rule">隊伍：甲隊、乙隊、丙隊、丁隊</span>
               <span class="sub-rule">分組標籤：用於標識特殊角色（如：A1、B2等）</span>
           </li>
@@ -90,17 +95,15 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
 
         <h2>🏷️ 分組標籤使用說明</h2>
         <ul>
-          <li><strong>標籤格式：</strong>A1、A2、A3、B1、B2、C1、D1 等<br/>
-              <span class="sub-rule">字母（A/B/C/D）代表隊伍：甲隊/乙隊/丙隊/丁隊</span>
-              <span class="sub-rule">數字（1/2/3...）代表隊內角色或順序</span>
+          <li><strong>自動指定隊伍的標籤：</strong>A1、A2 → 甲隊；B1、B2 → 乙隊；C1、C2 → 丙隊；D1、D2 → 丁隊。<br/>
+              <span class="sub-rule">有排名欄位或已指定隊伍時，標籤不決定隊伍。其他標籤僅供識別。</span>
           </li>
           <li><strong>常見用途：</strong><br/>
               <span class="sub-rule">A1/B1/C1/D1：各隊隊長或第一種子選手</span>
               <span class="sub-rule">A2/B2/C2/D2：各隊副隊長或第二種子選手</span>
-              <span class="sub-rule">A3/B3/C3/D3：各隊第三種子選手</span>
           </li>
             <li><strong>自動配對考量：</strong>系統會優先使用<strong>技術等級（A1～D4）</strong>進行配對平衡<br/>
-              <span class="sub-rule">分組標籤主要用於識別與管理，方便手動調整</span>
+              <span class="sub-rule">賽程配對使用技術等級；分組標籤另用於指定隊伍與識別</span>
           </li>
         </ul>
 
@@ -109,7 +112,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
             <li><strong>A級（最佳）：</strong>A1 &gt; A2 &gt; A3 &gt; A4<br/>
               <span class="sub-rule">能穩定發揮、戰術執行力強</span>
           </li>
-            <li><strong>B級（良好）：</strong>B1 &gt; B2 &gt; B3 &gt; B4<br/>
+            <li><strong>B級（良好）：</strong>B1 &gt; B2 &gt; B3 &gt; B4 &gt; B5<br/>
               <span class="sub-rule">一般選手水準，可穩定比賽（預設 B2）</span>
           </li>
             <li><strong>C級（不错）：</strong>C1 &gt; C2 &gt; C3 &gt; C4<br/>
@@ -130,22 +133,22 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
               <span class="sub-rule">每隊與其他三隊各打一次</span>
           </li>
           <li><strong>每輪點數：</strong>建議5點<br/>
-              <span class="sub-rule">前4點年齡遞增，第5點混雙/女雙</span>
+              <span class="sub-rule">特殊配對規則可在賽事設定中個別開啟</span>
           </li>
-          <li><strong>點數規則說明：</strong>年齡遞增 + 最後一點混雙/女雙<br/>
+          <li><strong>點數規則說明：</strong>啟用年齡遞增及最後一點女雙／混雙時<br/>
               <span class="sub-rule">例如：3點制（前2點年齡遞增，第3點混雙/女雙）</span>
               <span class="sub-rule">例如：5點制（前4點年齡遞增，第5點混雙/女雙）</span>
               <span class="sub-rule">例如：7點制（前6點年齡遞增，第7點混雙/女雙）</span>
           </li>
-          <li><strong>最少出賽：</strong>建議設定為輪數值<br/>
-              <span class="sub-rule">確保每位選手至少出賽相應場次</span>
+          <li><strong>最少出賽：</strong>系統依總位置數及選手人數計算目標<br/>
+              <span class="sub-rule">實際排程需視選手及啟用的規則而定</span>
           </li>
         </ul>
 
         <h2>⚙️ 自動配對與手動配對</h2>
         <ul>
           <li><strong>自動配對：</strong>系統根據規則自動生成賽程<br/>
-              <span class="sub-rule">適合快速開賽，符合年齡遞增、混雙/女雙規則</span>
+              <span class="sub-rule">依已啟用規則排程；請確認生成的比賽數量與配對</span>
           </li>
           <li><strong>手動配對：</strong>自行安排每場比賽配對<br/>
               <span class="sub-rule">適合有特殊需求或想精確控制配對</span>
@@ -158,8 +161,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
 
         <h2>🎾 比賽規則重點</h2>
         <ul>
-          <li>假設打${settings.pointsPerRound}點雙打，${ageRuleSummary}</li>
-          <li>每位正式選手至少須出賽${settings.minMatchesPerPlayer}場</li>
+          <li>目前 ${settings.pointsPerRound} 點雙打；${activeRules}</li>
+          <li>每位選手的出賽目標：${settings.minMatchesPerPlayer}場</li>
           <li>${rulesFormatText}</li>
           </ul>
 
@@ -193,13 +196,12 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
 
         <h2>💾 資料備份與還原</h2>
         <ul>
-          <li><strong>匯出功能：</strong>可匯出選手、比賽資料為JSON或Excel<br/>
-              <span class="sub-rule">建議定期備份，避免資料遺失</span>
-          </li>
-          <li><strong>匯入功能：</strong>可還原先前匯出的資料<br/>
-              <span class="sub-rule">支援跨裝置使用或恢復歷史賽事</span>
-          </li>
+          <li>使用「完整備份」下載 JSON，保存選手、比賽及設定；使用「還原完整備份」載入。</li>
+          <li>選手名單可用 Excel 匯出及匯入。比賽資料還原請使用 JSON 或完整備份，Excel 比賽匯入不支援。</li>
         </ul>
+        <h2>🏆 一球大滿貫備份</h2>
+        <ul><li>使用「儲存可還原存檔」保存完整選手資料、賽程及結果，之後可由「還原賽事存檔或第 1 輪對陣表」載入。</li>
+          <li>舊版第1輪對陣表可還原原有對陣及部分結果，但未保存的年齡、性別和技術等級會使用預設值。若第1輪已全部完成，或需還原其他輪次及完整歷史，請使用完整存檔。</li></ul>
 
         <script>
           window.onload = () => {
@@ -228,20 +230,23 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
           <div className="rules-content">
             
             <div className="rule-section">
-              <h4>🏆 賽事模式說明</h4>
+              <h4>🏆 內部賽說明</h4>
               <ul>
                 <li><strong>內部賽模式（4隊循環賽）：</strong><br/>
                     <span className="sub-rule">適用於俱樂部內部4隊的完整循環比賽</span>
-                    <span className="sub-rule">系統自動生成賽程，符合年齡遞增、混雙/女雙規則</span>
-                    <span className="sub-rule">每隊與其他三隊各打一次，共3輪比賽</span>
+                    <span className="sub-rule">依賽事設定選擇是否啟用年齡遞增、A級男雙及混雙/女雙規則</span>
+                    <span className="sub-rule">3輪時每隊與其他三隊各打一次</span>
                 </li>
-                <li><strong>友誼賽模式（雙俱樂部對抗）：</strong><br/>
-                    <span className="sub-rule">適用於兩個俱樂部之間的友誼賽</span>
-                    <span className="sub-rule">可自訂主隊、客隊名稱（預設為「主隊」、「客隊」）</span>
-                    <span className="sub-rule">無固定人數限制，彈性安排選手</span>
-                    <span className="sub-rule">無輪數限制，可自由新增/刪除比賽場次</span>
-                    <span className="sub-rule">所有設定簡化，專注於比賽安排與記錄</span>
-                </li>
+              </ul>
+            </div>
+
+            <div className="rule-section">
+              <h4>📊 Excel 排名與自動分組</h4>
+              <ul>
+                <li>提供「排序」或「共識」欄位時，每位選手須填數字；兩欄都存在時使用「排序」。數字由小到大排序，相同數字依原始列順序。</li>
+                <li>每四人隨機分至甲、乙、丙、丁各一人。排名分組優先於原隊伍、分組標籤、性別和原技術等級。</li>
+                <li>排序後每四人依序設定為 A1、A2、B1、B2、B3、B4、B5、C1、C2、D1、D2；第45人起為 D2。</li>
+                <li>沒有排名欄位時，保留指定隊伍及有效領隊標籤，其餘選手依技術等級分組。</li>
               </ul>
             </div>
             
@@ -271,7 +276,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                     <span className="sub-rule">性別：男/女（用於混雙/女雙規則）</span>
                 </li>
                 <li><strong>選填欄位（可留白）：</strong><br/>
-                  <span className="sub-rule">技術等級：A1～D4（A1最高、D4最低）- 預設為B2</span>
+                  <span className="sub-rule">技術等級：A1～D4，包含 B5（A1最高、D4最低）- 預設為B2</span>
                     <span className="sub-rule">隊伍：甲隊、乙隊、丙隊、丁隊</span>
                     <span className="sub-rule">分組標籤：用於標識特殊角色（如：A1、B2等）</span>
                 </li>
@@ -281,14 +286,12 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
             <div className="rule-section">
               <h4>🏷️ 分組標籤使用說明</h4>
               <ul>
-                <li><strong>標籤格式：</strong>A1、A2、A3、B1、B2、C1、D1 等<br/>
-                    <span className="sub-rule">字母（A/B/C/D）代表隊伍：甲隊/乙隊/丙隊/丁隊</span>
-                    <span className="sub-rule">數字（1/2/3...）代表隊內角色或順序</span>
+                <li><strong>自動指定隊伍的標籤：</strong>A1、A2 → 甲隊；B1、B2 → 乙隊；C1、C2 → 丙隊；D1、D2 → 丁隊。<br/>
+                    <span className="sub-rule">有排名欄位或已指定隊伍時，標籤不決定隊伍。其他標籤僅供識別。</span>
                 </li>
                 <li><strong>常見用途：</strong><br/>
                     <span className="sub-rule">A1/B1/C1/D1：各隊隊長或第一種子選手</span>
                     <span className="sub-rule">A2/B2/C2/D2：各隊副隊長或第二種子選手</span>
-                    <span className="sub-rule">A3/B3/C3/D3：各隊第三種子選手</span>
                 </li>
                 <li><strong>自動配對考量：</strong>系統會優先使用<strong>技術等級（A1～D4）</strong>進行配對平衡
                 </li>
@@ -301,7 +304,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                 <li><strong>A級（最佳）：</strong>A1 &gt; A2 &gt; A3 &gt; A4<br/>
                     <span className="sub-rule">能穩定發揮、戰術執行力強</span>
                 </li>
-                <li><strong>B級（良好）：</strong>B1 &gt; B2 &gt; B3 &gt; B4<br/>
+                <li><strong>B級（良好）：</strong>B1 &gt; B2 &gt; B3 &gt; B4 &gt; B5<br/>
                     <span className="sub-rule">一般選手水準，可穩定比賽（預設 B2）</span>
                 </li>
                 <li><strong>C級（不错）：</strong>C1 &gt; C2 &gt; C3 &gt; C4<br/>
@@ -324,15 +327,15 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                     <span className="sub-rule">每隊與其他三隊各打一次</span>
                 </li>
                 <li><strong>每輪點數：</strong>建議5點<br/>
-                    <span className="sub-rule">前4點年齡遞增，第5點混雙/女雙</span>
+                    <span className="sub-rule">特殊配對規則可在賽事設定中個別開啟</span>
                 </li>
-                <li><strong>點數規則說明：</strong>年齡遞增 + 最後一點混雙/女雙<br/>
+                <li><strong>點數規則說明：</strong>啟用年齡遞增及最後一點女雙／混雙時<br/>
                     <span className="sub-rule">例如：3點制（前2點年齡遞增，第3點混雙/女雙）</span>
                     <span className="sub-rule">例如：5點制（前4點年齡遞增，第5點混雙/女雙）</span>
                     <span className="sub-rule">例如：7點制（前6點年齡遞增，第7點混雙/女雙）</span>
                 </li>
                 <li><strong>最少出賽：</strong>系統自動計算（根據總位置數 ÷ 總選手數）<br/>
-                    <span className="sub-rule">確保每位選手至少出賽相應場次</span>
+                    <span className="sub-rule">實際排程需視選手及啟用的規則而定</span>
                 </li>
               </ul>
             </div>
@@ -341,7 +344,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
               <h4>⚙️ 自動配對與手動配對</h4>
               <ul>
                 <li><strong>自動配對：</strong>系統根據規則自動生成賽程<br/>
-                    <span className="sub-rule">適合快速開賽，符合年齡遞增、混雙/女雙規則</span>
+                    <span className="sub-rule">依已啟用規則排程；請確認生成的比賽數量與配對</span>
                 </li>
                 <li><strong>手動配對：</strong>自行安排每場比賽配對<br/>
                     <span className="sub-rule">適合有特殊需求或想精確控制配對</span>
@@ -356,8 +359,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
             <div className="rule-section">
               <h4>🎾 比賽規則重點</h4>
               <ul>
-                <li>假設打{settings.pointsPerRound}點雙打，{ageRuleSummary}</li>
-                <li>每位正式選手至少須出賽{settings.minMatchesPerPlayer}場</li>
+                <li>目前 {settings.pointsPerRound} 點雙打；{activeRules}</li>
+                <li>每位選手的出賽目標：{settings.minMatchesPerPlayer}場</li>
                 <li>{rulesFormatText}</li>
                 </ul>
               </div>
@@ -398,12 +401,15 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
             <div className="rule-section">
               <h4>💾 資料備份與還原</h4>
               <ul>
-                <li><strong>匯出功能：</strong>可匯出選手、比賽資料為JSON或Excel<br/>
-                    <span className="sub-rule">建議定期備份，避免資料遺失</span>
-                </li>
-                <li><strong>匯入功能：</strong>可還原先前匯出的資料<br/>
-                    <span className="sub-rule">支援跨裝置使用或恢復歷史賽事</span>
-                </li>
+                <li>使用「完整備份」下載 JSON，保存選手、比賽及設定；使用「還原完整備份」載入。</li>
+                <li>選手名單可用 Excel 匯出及匯入。比賽資料還原請使用 JSON 或完整備份，Excel 比賽匯入不支援。</li>
+              </ul>
+            </div>
+            <div className="rule-section">
+              <h4>🏆 一球大滿貫備份</h4>
+              <ul>
+                <li>使用「儲存可還原存檔」保存完整選手資料、賽程及結果，之後可由「還原賽事存檔或第 1 輪對陣表」載入。</li>
+                <li>舊版第1輪對陣表可還原原有對陣及部分結果，但未保存的年齡、性別和技術等級會使用預設值。若第1輪已全部完成，或需還原其他輪次及完整歷史，請使用完整存檔。</li>
               </ul>
             </div>
           </div>

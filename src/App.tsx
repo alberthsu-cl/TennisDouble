@@ -331,10 +331,8 @@ function App() {
       const femaleAgeBonus = [0, 10, 15, 20].includes(parsedSettings.femaleAgeBonus)
         ? parsedSettings.femaleAgeBonus
         : 15;
-      const participantCount = parsedSettings.tournamentMode === 'internal'
-        ? (loadedPlayers.length > 0 ? loadedPlayers.length : parsedSettings.playersPerTeam * 4)
-        : loadedPlayers.length;
-      const matchupsPerRound = parsedSettings.tournamentMode === 'inter-club' ? 4 : 2;
+      const participantCount = loadedPlayers.length > 0 ? loadedPlayers.length : parsedSettings.playersPerTeam * 4;
+      const matchupsPerRound = 2;
       const totalMatches = parsedSettings.totalRounds * matchupsPerRound * parsedSettings.pointsPerRound;
       const totalSlots = totalMatches * 4;
       const recalculatedMinMatches = participantCount > 0
@@ -343,6 +341,7 @@ function App() {
 
       setSettings({
         ...parsedSettings,
+        tournamentMode: 'internal',
         gamesPerMatch: Math.max(3, parsedSettings.gamesPerMatch || 5),
         fourGameDeuceMode: parsedSettings.fourGameDeuceMode === 'extend-to-5' ? 'extend-to-5' : 'tiebreak-7',
         minMatchesPerPlayer: recalculatedMinMatches,
@@ -483,6 +482,7 @@ function App() {
     const restoredSettings = parsed.settings as TournamentSettings;
     setSettings({
       ...restoredSettings,
+      tournamentMode: 'internal',
       femaleAgeBonus: [0, 10, 15, 20].includes(restoredSettings.femaleAgeBonus)
         ? restoredSettings.femaleAgeBonus
         : 15,
@@ -1406,58 +1406,6 @@ function App() {
             <div className="settings-panel">
               <h2>⚙️ 賽事設定</h2>
               
-              {/* Tournament Mode Selector */}
-              <div className="mode-selector">
-                <h3>賽事模式</h3>
-                <div className="mode-options">
-                  <button
-                    className={`mode-btn ${settings.tournamentMode === 'internal' ? 'active' : ''}`}
-                    onClick={() => setSettings({ ...settings, tournamentMode: 'internal' })}
-                  >
-                    <span className="mode-icon">🏆</span>
-                    <span className="mode-label">內部賽制</span>
-                    <span className="mode-desc">4隊循環賽（甲乙丙丁）</span>
-                  </button>
-                  <button
-                    className={`mode-btn ${settings.tournamentMode === 'inter-club' ? 'active' : ''}`}
-                    onClick={() => setSettings({ ...settings, tournamentMode: 'inter-club' })}
-                  >
-                    <span className="mode-icon">🤝</span>
-                    <span className="mode-label">友誼賽制</span>
-                    <span className="mode-desc">2俱樂部對抗賽</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Club Names (Inter-Club Mode Only) */}
-              {settings.tournamentMode === 'inter-club' && (
-                <div className="club-names-setting">
-                  <h3>俱樂部名稱設定</h3>
-                  <div className="club-inputs">
-                    <div className="club-input-group">
-                      <label>主隊名稱：</label>
-                      <input
-                        type="text"
-                        value={settings.homeClubName}
-                        onChange={(e) => setSettings({ ...settings, homeClubName: e.target.value || '主隊' })}
-                        placeholder="主隊"
-                        maxLength={20}
-                      />
-                    </div>
-                    <div className="club-input-group">
-                      <label>客隊名稱：</label>
-                      <input
-                        type="text"
-                        value={settings.awayClubName}
-                        onChange={(e) => setSettings({ ...settings, awayClubName: e.target.value || '客隊' })}
-                        placeholder="客隊"
-                        maxLength={20}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
               <div className="settings-grid">
                   {settings.tournamentMode === 'internal' && (
                     <>
