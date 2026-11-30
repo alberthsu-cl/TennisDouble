@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import type { Player, Gender } from '../types';
 import { normalizeSkillLevel } from '../utils/skillLevel';
+import { restoreFirstRoundMatchups } from '../utils/grandSlamRoundImport';
 
 const TOURNAMENT_STATE_FILE_NAME_KEY = 'grandSlamLastStateFileName';
 const TOURNAMENT_STATE_HANDLE_DB = 'grandSlamTournamentStateDb';
@@ -576,6 +577,12 @@ export const GrandSlamTournament: React.FC<GrandSlamTournamentProps> = ({
         const worksheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[];
 
+        if ((workbook.Sheets['賽事資訊'] && workbook.Sheets['選手名單'] && workbook.Sheets['賽程']) ||
+            (jsonData.length > 0 && ['場次', '選手甲', 'VS', '選手乙', '結果'].every(key => key in jsonData[0]))) {
+          restoreTournamentStateFromWorkbook(workbook);
+          return;
+        }
+
         // Filter out empty rows (rows without name)
         const validRows = jsonData.filter(row => {
           const name = row['姓名'] || row['name'];
@@ -602,7 +609,7 @@ export const GrandSlamTournament: React.FC<GrandSlamTournamentProps> = ({
         }, 100);
       } catch (error) {
         console.error('匯入失敗:', error);
-        alert('匯入失敗，請檢查Excel格式是否正確');
+        alert(error instanceof Error ? error.message : '匯入失敗，請檢查Excel格式是否正確');
       }
     };
     reader.readAsBinaryString(file);
@@ -711,7 +718,18 @@ export const GrandSlamTournament: React.FC<GrandSlamTournamentProps> = ({
 
   const restoreTournamentStateFromWorkbook = (workbook: XLSX.WorkBook) => {
     if (!workbook.Sheets['賽事資訊'] || !workbook.Sheets['選手名單'] || !workbook.Sheets['賽程']) {
-      alert('無效的賽事存檔：請確認此檔案是由「💾 儲存可還原存檔」匯出的存檔');
+      const restored = restoreFirstRoundMatchups(workbook);
+      if (!restored) {
+        alert('無效的賽事存檔：請選擇可還原存檔或第 1 輪對陣表。');
+        return;
+      }
+      setPlayers(restored.players);
+      setBracket(restored.bracket);
+      setCurrentRound(1);
+      setTotalRounds(restored.totalRounds);
+      setPlayersWithBye(restored.byeIds);
+      setTournamentStarted(true);
+      alert(`✅ 已還原第 1 輪對陣，共 ${restored.players.length} 人。\n對陣表未保存年齡、性別與技術等級，已使用預設值；建議另存完整賽事存檔。`);
       return;
     }
 
@@ -824,7 +842,7 @@ export const GrandSlamTournament: React.FC<GrandSlamTournamentProps> = ({
         restoreTournamentStateFromWorkbook(workbook);
       } catch (error) {
         console.error('還原失敗:', error);
-        alert('還原失敗，請確認檔案是大滿貫賽事存檔格式');
+        alert(error instanceof Error ? error.message : '還原失敗，請確認檔案是大滿貫賽事存檔格式');
       }
     };
     reader.readAsArrayBuffer(file);
@@ -895,7 +913,7 @@ export const GrandSlamTournament: React.FC<GrandSlamTournamentProps> = ({
                   </button>
                 )}
                 <label className="btn-import btn-import-restore">
-                  📂 還原賽事存檔
+                  📂 還原賽事存檔或第 1 輪對陣表
                   <input
                     type="file"
                     accept=".xlsx,.xls"
