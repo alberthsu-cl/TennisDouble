@@ -1016,7 +1016,7 @@ function App() {
             const left = fixedPair(team1, point);
             const right = fixedPair(team2, point);
             const gameNumber = String(forms.length + 1).padStart(2, '0');
-            forms.push(`<section class="form"><div class="title">錦和會內賽　分組比賽名單</div><div class="date"><span>第 ${round} 輪　第 ${point} 點 (場次${gameNumber})</span><span>${formDate}</span></div><table><colgroup><col class="group"><col class="name"><col class="group"><col class="name"></colgroup><tbody><tr><td rowspan="2">${team1.replace('隊', '組')}</td><td>${left[0]}</td><td rowspan="2">${team2.replace('隊', '組')}</td><td>${right[0]}</td></tr><tr><td>${left[1]}</td><td>${right[1]}</td></tr></tbody></table></section>`);
+            forms.push(`<section class="form"><div class="title">錦和會內賽　分組比賽名單</div><div class="date"><span>第 ${round} 輪　第 ${point} 點 (場次${gameNumber})</span><span>${formDate}</span></div><table><colgroup><col class="group"><col class="name"><col class="group"><col class="name"></colgroup><tbody><tr><td rowspan="2">${team1}</td><td>${left[0]}</td><td rowspan="2">${team2}</td><td>${right[0]}</td></tr><tr><td>${left[1]}</td><td>${right[1]}</td></tr></tbody></table></section>`);
           }
         }
       }
