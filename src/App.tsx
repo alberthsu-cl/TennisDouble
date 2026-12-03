@@ -963,7 +963,7 @@ function App() {
     XLSX.writeFile(wb, `選手名單_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
-  const handleExportArrangementTemplateExcel = () => {
+  const handleExportArrangementTemplateExcel = (allGames = false) => {
     const now = new Date();
     const dateText = now.toISOString().slice(0, 10);
     const lastPoint = settings.pointsPerRound;
@@ -972,6 +972,65 @@ function App() {
 
     const teamNames: TeamName[] = ['甲隊', '乙隊', '丙隊', '丁隊'];
     const hasPlayers = players.length > 0;
+
+    const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char));
+
+    if (allGames) {
+      if (settings.tournamentMode !== 'internal' || teamNames.some(team => !players.some(player => player.team === team))) {
+        alert('請先將選手分配至甲、乙、丙、丁四隊，並選擇會內賽模式。');
+        return;
+      }
+      const defaultDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      let matchDate: Date;
+      while (true) {
+        const input = window.prompt('請輸入比賽日期（西元年-月-日，例如 2026-12-06）', defaultDate);
+        if (input === null) return;
+        const parts = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(input.trim());
+        if (parts) {
+          const year = Number(parts[1]);
+          const month = Number(parts[2]);
+          const day = Number(parts[3]);
+          const candidate = new Date(year, month - 1, day);
+          if (year >= 1912 && candidate.getFullYear() === year && candidate.getMonth() === month - 1 && candidate.getDate() === day) {
+            matchDate = candidate;
+            break;
+          }
+        }
+        alert('日期無效，請以西元年-月-日輸入有效日期。');
+      }
+      const formDate = `${matchDate.getFullYear() - 1911}年 ${matchDate.getMonth() + 1} 月 ${matchDate.getDate()} 日`;
+      const pairings: [TeamName, TeamName][][] = [
+        [['甲隊', '乙隊'], ['丙隊', '丁隊']],
+        [['甲隊', '丙隊'], ['乙隊', '丁隊']],
+        [['甲隊', '丁隊'], ['乙隊', '丙隊']],
+      ];
+      const forms: string[] = [];
+      const fixedPair = (team: TeamName, point: number) => {
+        if (!settings.enforceRules || !c1On || point !== 1) return ['', ''];
+        const eligible = players.filter(p => p.team === team && p.gender === '男' && p.skillLevel.startsWith('A'));
+        return eligible.length === 2 ? eligible.map(p => escapeHtml(p.name)) : ['', ''];
+      };
+      for (let round = 1; round <= settings.totalRounds; round++) {
+        for (const [team1, team2] of pairings[(round - 1) % pairings.length]) {
+          for (let point = 1; point <= settings.pointsPerRound; point++) {
+            const left = fixedPair(team1, point);
+            const right = fixedPair(team2, point);
+            const gameNumber = String(forms.length + 1).padStart(2, '0');
+            forms.push(`<section class="form"><div class="title">錦和會內賽　分組比賽名單</div><div class="date"><span>第 ${round} 輪　第 ${point} 點 (場次${gameNumber})</span><span>${formDate}</span></div><table><colgroup><col class="group"><col class="name"><col class="group"><col class="name"></colgroup><tbody><tr><td rowspan="2">${team1.replace('隊', '組')}</td><td>${left[0]}</td><td rowspan="2">${team2.replace('隊', '組')}</td><td>${right[0]}</td></tr><tr><td>${left[1]}</td><td>${right[1]}</td></tr></tbody></table></section>`);
+          }
+        }
+      }
+      const pages: string[] = [];
+      for (let i = 0; i < forms.length; i += 4) pages.push(`<div class="page">${forms.slice(i, i + 4).join('')}</div>`);
+      const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>全部比賽排陣表</title><style>@page{size:A4 portrait;margin:10mm 15mm}*{box-sizing:border-box}body{margin:0;font-family:Microsoft JhengHei,sans-serif;color:#000}.page{height:277mm;display:grid;grid-template-rows:repeat(4,1fr);break-after:page}.page:last-child{break-after:auto}.form{break-inside:avoid;padding:1mm 0}.title{text-align:center;font-size:18pt;font-weight:bold}.date{height:8mm;display:flex;justify-content:space-between;align-items:center;font-size:11pt}table{border-collapse:collapse;width:100%;height:42mm;table-layout:fixed}.group{width:16%}.name{width:34%}td{border:1px solid #000;text-align:center;font-size:16pt;height:21mm}</style></head><body>${pages.join('')}</body></html>`;
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `全部比賽排陣表_A4_${dateText}.html`;
+      link.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
 
     const buildRows = (teamPlayers: Player[]) => {
       const levelAMale = teamPlayers.filter(p => p.skillLevel.startsWith('A') && p.gender === '男');
@@ -1881,7 +1940,8 @@ function App() {
             onAddPlayer={handleAddPlayer}
             onUpdatePlayer={handleUpdatePlayer}
             onDeletePlayer={handleDeletePlayer}
-            onExportArrangementTemplateExcel={handleExportArrangementTemplateExcel}
+            onExportArrangementTemplateExcel={() => handleExportArrangementTemplateExcel()}
+            onExportAllGames={() => handleExportArrangementTemplateExcel(true)}
             onExportPlayers={handleExportPlayers}
             onExportPlayersExcel={handleExportPlayersExcel}
             onImportPlayers={handleImportPlayers}

@@ -9,6 +9,7 @@ interface PlayerManagementProps {
   onUpdatePlayer: (player: Player) => void;
   onDeletePlayer: (playerId: string) => void;
   onExportArrangementTemplateExcel?: () => void;
+  onExportAllGames?: () => void;
   onExportPlayers?: () => void;
   onExportPlayersExcel?: () => void;
   onImportPlayers?: (file: File) => void;
@@ -24,6 +25,7 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({
   onUpdatePlayer,
   onDeletePlayer,
   onExportArrangementTemplateExcel,
+  onExportAllGames,
   onExportPlayers,
   onExportPlayersExcel,
   onImportPlayers,
@@ -144,6 +146,11 @@ export const PlayerManagement: React.FC<PlayerManagementProps> = ({
           {onExportArrangementTemplateExcel && (
             <button className="btn-secondary" onClick={onExportArrangementTemplateExcel}>
               📝 匯出空白排陣表
+            </button>
+          )}
+          {onExportAllGames && (
+            <button className="btn-secondary" onClick={onExportAllGames}>
+              📝 匯出全部比賽排陣表
             </button>
           )}
           {(onExportPlayers || onExportPlayersExcel) && (
