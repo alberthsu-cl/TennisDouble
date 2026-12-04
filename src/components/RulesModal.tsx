@@ -61,15 +61,11 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
           <li>提供「排序」或「共識」欄位時，每位選手須填數字；兩欄都存在時使用「排序」。數字由小到大排序，相同數字依原始列順序。</li>
           <li>每四人隨機分至甲、乙、丙、丁各一人。排名分組優先於原隊伍、分組標籤、性別和原技術等級。</li>
           <li>排序後每四人依序設定為 A1、A2、B1、B2、B3、B4、B5、C1、C2、D1、D2；第45人起為 D2。</li>
-          <li>沒有排名欄位時，保留指定隊伍及有效領隊標籤，其餘選手依技術等級分組。</li>
         </ul>
         
         <h2>📥 如何匯入選手資料</h2>
         <ul>
-          <li><strong>方式一：手動新增</strong><br/>
-              <span class="sub-rule">在「選手管理」頁面填寫表單，包含姓名、年齡、性別、技術等級、隊伍、分組標籤</span>
-          </li>
-          <li><strong>方式二：Excel匯入</strong><br/>
+          <li><strong>Excel匯入</strong><br/>
               <span class="sub-rule">準備Excel檔案，包含欄位：姓名、年齡（或年次）、性別、技術等級、隊伍、分組標籤</span>
               <span class="sub-rule">點擊「匯入」→ 選擇「Excel」→ 選擇檔案</span>
           </li>
@@ -93,32 +89,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
           </li>
         </ul>
 
-        <h2>🏷️ 分組標籤使用說明</h2>
+        <h2>⭐ 技術等級定義</h2>
         <ul>
-          <li><strong>自動指定隊伍的標籤：</strong>A1、A2 → 甲隊；B1、B2 → 乙隊；C1、C2 → 丙隊；D1、D2 → 丁隊。<br/>
-              <span class="sub-rule">有排名欄位或已指定隊伍時，標籤不決定隊伍。其他標籤僅供識別。</span>
-          </li>
-          <li><strong>常見用途：</strong><br/>
-              <span class="sub-rule">A1/B1/C1/D1：各隊隊長或第一種子選手</span>
-              <span class="sub-rule">A2/B2/C2/D2：各隊副隊長或第二種子選手</span>
-          </li>
-            <li><strong>自動配對考量：</strong>系統會優先使用<strong>技術等級（A1～D4）</strong>進行配對平衡<br/>
-              <span class="sub-rule">賽程配對使用技術等級；分組標籤另用於指定隊伍與識別</span>
-          </li>
-        </ul>
-
-          <h2>⭐ 技術等級定義（A1～D4）</h2>
-        <ul>
-            <li><strong>A級（最佳）：</strong>A1 &gt; A2 &gt; A3 &gt; A4<br/>
-              <span class="sub-rule">能穩定發揮、戰術執行力強</span>
-          </li>
-            <li><strong>B級（良好）：</strong>B1 &gt; B2 &gt; B3 &gt; B4 &gt; B5<br/>
-              <span class="sub-rule">一般選手水準，可穩定比賽（預設 B2）</span>
-          </li>
-            <li><strong>C級（不错）：</strong>C1 &gt; C2 &gt; C3 &gt; C4<br/>
-              <span class="sub-rule">新手或較少比賽經驗者</span>
-          </li>
-            <li><strong>D級（入門）：</strong>D1 &gt; D2 &gt; D3 &gt; D4</li>
           <li><strong>系統用途：</strong>用於自動配對時的技術平衡<br/>
               <span class="sub-rule">確保各點配對實力相近，提升比賽公平性</span>
           </li>
@@ -129,7 +101,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
           <li><strong>每隊人數：</strong>建議10-12人<br/>
               <span class="sub-rule">確保每位選手都有足夠出賽機會</span>
           </li>
-          <li><strong>總輪數：</strong>預設3輪（甲乙、丙丁、甲丙對戰）<br/>
+          <li><strong>總輪數：</strong>預設3輪（ex. 甲乙、甲丙、甲丁對戰）<br/>
               <span class="sub-rule">每隊與其他三隊各打一次</span>
           </li>
           <li><strong>每輪點數：</strong>建議5點<br/>
@@ -180,19 +152,6 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                 <span class="sub-rule">→ 甲隊：勝盤數+1，敗盤數+0</span>
                 <span class="sub-rule">→ 乙隊：勝盤數+0，敗盤數+1</span>
             </li>
-            <li><strong>舉例：</strong><br/>
-                <span class="sub-rule">3輪循環賽（甲 vs 乙、丙、丁）：最多可獲得3勝盤</span>
-                <span class="sub-rule">團隊勝盤多者排名靠前，確保公平競爭</span>
-        </ul>
-
-        <h2>🧾 匯出收據功能</h2>
-        <ul>
-
-          <li><strong>收據格式：</strong>支援PDF列印或Excel匯出<br/>
-              <span class="sub-rule">PDF：信用卡大小，每頁10張（2x5排列）</span>
-              <span class="sub-rule">Excel：每頁6張（2x3排列），方便後續編輯</span>
-          </li>
-          <li><strong>自訂資訊：</strong>可設定年份、賽事名稱、地點等</li>
         </ul>
 
         <h2>💾 資料備份與還原</h2>
@@ -247,17 +206,13 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                 <li>提供「排序」或「共識」欄位時，每位選手須填數字；兩欄都存在時使用「排序」。數字由小到大排序，相同數字依原始列順序。</li>
                 <li>每四人隨機分至甲、乙、丙、丁各一人。排名分組優先於原隊伍、分組標籤、性別和原技術等級。</li>
                 <li>排序後每四人依序設定為 A1、A2、B1、B2、B3、B4、B5、C1、C2、D1、D2；第45人起為 D2。</li>
-                <li>沒有排名欄位時，保留指定隊伍及有效領隊標籤，其餘選手依技術等級分組。</li>
               </ul>
             </div>
             
             <div className="rule-section">
               <h4>📥 如何匯入選手資料</h4>
               <ul>
-                <li><strong>方式一：手動新增</strong><br/>
-                    <span className="sub-rule">在「選手管理」頁面填寫表單，包含姓名、年齡、性別、技術等級、隊伍、分組標籤</span>
-                </li>
-                <li><strong>方式二：Excel匯入</strong><br/>
+                <li><strong>Excel匯入</strong><br/>
                     <span className="sub-rule">準備Excel檔案，包含欄位：姓名、年齡（或年次）、性別、技術等級、隊伍、分組標籤</span>
                     <span className="sub-rule">點擊「匯入」→ 選擇「Excel」→ 選擇檔案</span>
                 </li>
@@ -285,33 +240,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
             </div>
 
             <div className="rule-section">
-              <h4>🏷️ 分組標籤使用說明</h4>
+              <h4>⭐ 技術等級定義</h4>
               <ul>
-                <li><strong>自動指定隊伍的標籤：</strong>A1、A2 → 甲隊；B1、B2 → 乙隊；C1、C2 → 丙隊；D1、D2 → 丁隊。<br/>
-                    <span className="sub-rule">有排名欄位或已指定隊伍時，標籤不決定隊伍。其他標籤僅供識別。</span>
-                </li>
-                <li><strong>常見用途：</strong><br/>
-                    <span className="sub-rule">A1/B1/C1/D1：各隊隊長或第一種子選手</span>
-                    <span className="sub-rule">A2/B2/C2/D2：各隊副隊長或第二種子選手</span>
-                </li>
-                <li><strong>自動配對考量：</strong>系統會優先使用<strong>技術等級（A1～D4）</strong>進行配對平衡
-                </li>
-              </ul>
-            </div>
-
-            <div className="rule-section">
-              <h4>⭐ 技術等級定義（A1～D4）</h4>
-              <ul>
-                <li><strong>A級（最佳）：</strong>A1 &gt; A2 &gt; A3 &gt; A4<br/>
-                    <span className="sub-rule">能穩定發揮、戰術執行力強</span>
-                </li>
-                <li><strong>B級（良好）：</strong>B1 &gt; B2 &gt; B3 &gt; B4 &gt; B5<br/>
-                    <span className="sub-rule">一般選手水準，可穩定比賽（預設 B2）</span>
-                </li>
-                <li><strong>C級（不错）：</strong>C1 &gt; C2 &gt; C3 &gt; C4<br/>
-                    <span className="sub-rule">新手或較少比賽經驗者</span>
-                </li>
-                <li><strong>D級（入門）：</strong>D1 &gt; D2 &gt; D3 &gt; D4</li>
                 <li><strong>系統用途：</strong>用於自動配對時的技術平衡<br/>
                     <span className="sub-rule">確保各點配對實力相近，提升比賽公平性</span>
                 </li>
@@ -324,7 +254,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                 <li><strong>每隊人數：</strong>建議10-12人<br/>
                     <span className="sub-rule">確保每位選手都有足夠出賽機會</span>
                 </li>
-                <li><strong>總輪數：</strong>預設3輪（甲乙、丙丁、甲丙對戰）<br/>
+                <li><strong>總輪數：</strong>預設3輪（ex. 甲乙、甲丙、甲丁對戰）<br/>
                     <span className="sub-rule">每隊與其他三隊各打一次</span>
                 </li>
                 <li><strong>每輪點數：</strong>建議5點<br/>
@@ -381,22 +311,6 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                       <span className="sub-rule">→ 甲隊：勝盤數+1，敗盤數+0</span>
                       <span className="sub-rule">→ 乙隊：勝盤數+0，敗盤數+1</span>
                   </li>
-                  <li><strong>舉例：</strong><br/>
-                      <span className="sub-rule">3輪循環賽（甲 vs 乙、丙、丁）：最多可獲得3勝盤</span>
-                      <span className="sub-rule">團隊勝盤多者排名靠前，確保公平競爭</span>
-                  </li>
-              </ul>
-            </div>
-
-            <div className="rule-section">
-              <h4>🧾 匯出收據功能</h4>
-              <ul>
-
-                <li><strong>收據格式：</strong>支援PDF列印或Excel匯出<br/>
-                    <span className="sub-rule">PDF：信用卡大小，每頁10張（2x5排列）</span>
-                    <span className="sub-rule">Excel：每頁6張（2x3排列），方便後續編輯</span>
-                </li>
-                <li><strong>自訂資訊：</strong>可設定年份、賽事名稱、地點等</li>
               </ul>
             </div>
 
