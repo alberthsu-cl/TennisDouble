@@ -142,15 +142,15 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
           <h2>🏆 即時排名計分系統</h2>
           <ul>
             <li><strong>排名依據（優先順序）：</strong><br/>
-                <span class="sub-rule"><strong>1. 勝盤數 (主KPI)：</strong>每場對陣中，贏得更多點數的隊伍獲得1勝盤</span>
+                <span class="sub-rule"><strong>1. 兩隊交手勝場 (主KPI)：</strong>每場對陣中，贏得更多點數的隊伍獲得1場兩隊交手勝場</span>
                 <span class="sub-rule"><strong>2. 淨勝局：</strong>總勝局數減去總失局數</span>
                 <span class="sub-rule"><strong>3. 總勝局：</strong>所有比賽中贏得的局數</span>
                 <span class="sub-rule"><strong>4. 積分：</strong>勝場得3分（次要參考）</span>
             </li>
-            <li><strong>勝盤數說明：</strong><br/>
+            <li><strong>兩隊交手勝場說明：</strong><br/>
                 <span class="sub-rule">範例：甲隊 vs 乙隊，5點比賽中甲隊贏4點，乙隊贏1點</span>
-                <span class="sub-rule">→ 甲隊：勝盤數+1，敗盤數+0</span>
-                <span class="sub-rule">→ 乙隊：勝盤數+0，敗盤數+1</span>
+                <span class="sub-rule">→ 甲隊：兩隊交手勝場+1，兩隊交手敗場+0</span>
+                <span class="sub-rule">→ 乙隊：兩隊交手勝場+0，兩隊交手敗場+1</span>
             </li>
         </ul>
 
@@ -301,15 +301,15 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose, setting
                 <h4>🏆 即時排名計分系統</h4>
                 <ul>
                   <li><strong>排名依據（優先順序）：</strong><br/>
-                      <span className="sub-rule"><strong>1. 勝盤數 (主KPI)：</strong>每場對陣中，贏得更多點數的隊伍獲得1勝盤</span>
+                      <span className="sub-rule"><strong>1. 兩隊交手勝場 (主KPI)：</strong>每場對陣中，贏得更多點數的隊伍獲得1場兩隊交手勝場</span>
                       <span className="sub-rule"><strong>2. 淨勝局：</strong>總勝局數減去總失局數</span>
                       <span className="sub-rule"><strong>3. 總勝局：</strong>所有比賽中贏得的局數</span>
                       <span className="sub-rule"><strong>4. 積分：</strong>勝場得3分（次要參考）</span>
                   </li>
-                  <li><strong>勝盤數說明：</strong><br/>
+                  <li><strong>兩隊交手勝場說明：</strong><br/>
                       <span className="sub-rule">範例：甲隊 vs 乙隊，5點比賽中甲隊贏4點，乙隊贏1點</span>
-                      <span className="sub-rule">→ 甲隊：勝盤數+1，敗盤數+0</span>
-                      <span className="sub-rule">→ 乙隊：勝盤數+0，敗盤數+1</span>
+                      <span className="sub-rule">→ 甲隊：兩隊交手勝場+1，兩隊交手敗場+0</span>
+                      <span className="sub-rule">→ 乙隊：兩隊交手勝場+0，兩隊交手敗場+1</span>
                   </li>
               </ul>
             </div>

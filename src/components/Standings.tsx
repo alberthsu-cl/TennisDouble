@@ -313,7 +313,7 @@ export const Standings: React.FC<StandingsProps> = ({ matches, players, settings
     // 1. 隊伍排名工作表
     const teamRankingData = [
       ['隊伍排名'],
-      ['排名', '隊伍', '勝盤數', '敗盤數', '積分', '勝場', '負場', '總勝局', '總失局', '淨勝局'],
+      ['排名', '隊伍', '兩隊交手勝場', '兩隊交手敗場', '積分', '勝場', '負場', '總勝局', '總失局', '淨勝局'],
       ...teamStats.map((stat, index) => [
         index + 1,
         stat.teamName,
@@ -328,6 +328,7 @@ export const Standings: React.FC<StandingsProps> = ({ matches, players, settings
       ])
     ];
     const teamSheet = XLSX.utils.aoa_to_sheet(teamRankingData);
+    teamSheet['!cols'] = [{ wch: 8 }, { wch: 10 }, { wch: 18 }, { wch: 18 }];
     applyBorders(teamSheet, teamRankingData.length, 10);
     XLSX.utils.book_append_sheet(workbook, teamSheet, '隊伍排名');
 
@@ -449,8 +450,8 @@ export const Standings: React.FC<StandingsProps> = ({ matches, players, settings
               <tr>
                 <th>排名</th>
                 <th>俱樂部</th>
-                <th>勝盤數</th>
-                <th>敗盤數</th>
+                <th>兩隊交手勝場</th>
+                <th>兩隊交手敗場</th>
                 <th>勝場</th>
                 <th>積分</th>
                 <th>總勝局</th>
@@ -490,8 +491,8 @@ export const Standings: React.FC<StandingsProps> = ({ matches, players, settings
               <tr>
                 <th>排名</th>
                 <th>隊伍</th>
-                <th>勝盤數</th>
-                <th>敗盤數</th>
+                <th>兩隊交手勝場</th>
+                <th>兩隊交手敗場</th>
                 <th>勝場</th>
                 <th>積分</th>
                 <th>總勝局</th>
